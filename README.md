@@ -1,108 +1,121 @@
 # 🕰️ Nixie Clock for ESP32 CYD
 
-A beautiful retro-style Nixie tube clock display for ESP32 with TFT display, featuring automatic time synchronization via NTP , created for the CDY.
+A retro Nixie tube clock for the ESP32 "Cheap Yellow Display" (CYD). It sets itself from the internet, or by hand when
+there is no WiFi, and everything is configured on its own touchscreen or from a phone.
+
+![Clock, countdown and setup screens](pics/screens.png)
+
+*Screen previews rendered on a PC from the firmware's own graphics and fonts.*
 
 ---
 
 ## ✨ Features
 
-- 📡 **Automatic NTP Time Sync** - Connects to internet time servers for accurate timekeeping
-- 🎨 **Nixie Tube Style Display** - Authentic retro aesthetic with custom font rendering
-- 🌍 **Timezone Support** - Pre-configured for Bogotá (GMT-5), easily customizable for any timezone
-- 🔄 **Smart Display Updates** - Only redraws digits when values change to reduce flicker
-- ⏱️ **Hourly NTP Sync** - Maintains accuracy with minimal network calls
-- 🔄 **Easy configuration via WiFi** - Press reset twice to start AP configuration for WIFI and TimeZone
----
-
-## 🛠️ Hardware Requirements
-
-### Required Components
-
-- Any CYD variant ESP32-2432S028
-- WiFi connection for NTP synchronization
-
-### Tested Devices
-
-- ✅ ESP32-2432S028 (Cheap Yellow Display - CYD)
+- 🎨 **Nixie tube digits** with a blinking colon
+- 📡 **Internet time** - Synced every hour; the minute changes within a fraction of a second of the real one
+- 🗓️ **Manual date and time** - Works without WiFi
+- 👆 **Touchscreen setup** - Icon menus and an on-screen keyboard with letters, numbers and symbols
+- 📱 **Phone setup** - Open at the same time through the `NixieClock-AP` page
+- 🌍 **Timezones** from GMT-12 to GMT+14, saved permanently (default GMT-5, Bogotá)
+- 🎄 **Date, Christmas and New Year countdowns** - One tap away
+- 🛡️ **Safe WiFi changes** - A wrong password or Cancel never loses the working network
 
 ---
 
-## 📚 Software Requirements
+## 🛠️ Hardware
 
-### Arduino IDE Configuration
+An **ESP32-2432S028** (CYD, 2.8" 320x240 resistive touch), a USB data cable and a good 5 V supply.
 
-**Arduino IDE Version:** 1.8.19 or newer
+These boards come with one of two display chips, so there are two firmware files:
 
-**ESP32 Board Support:**
-1. Open Arduino IDE
-2. Go to File → Preferences
-3. Add this URL to "Additional Board Manager URLs":
-   ```
-   https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
-   ```
-4. Go to Tools → Board → Boards Manager
-5. Search for "ESP32" and install **ESP32 by Espressif Systems**
-6. **Important:** Use Core Version 2.0.17
+| Firmware | Display chip | Usual board | Status |
+|---|---|---|---|
+| `cyd2usb` | ST7789 | Two USB ports, and some with one | ✅ Tested on a one-USB board |
+| `cyd` | ILI9341 | One USB port | Builds, not yet tested on an ILI9341 board |
 
-### Required Libraries
-
-Install these libraries via Arduino Library Manager (Sketch → Include Library → Manage Libraries):
-
-| Library | Author | Version | Purpose |
-|---------|--------|---------|---------|
-| TFT_eSPI | Bodmer | 2.5.43 | Display driver |
-| NTPClient | Fabrice Weinberg | 3.2.1 | Time synchronization |
-| WiFiConfig | Tabahi Tech | 2.2.26 | WiFi configuration |
-| DoubleResetDetector | Stephen Denne | 1.0.3 | Configuration portal trigger |
-| WiFi | Espressif | Built-in | Network connectivity |
+Start with the one for your board. **If the background is white and the digits are blue, install the other one.** Trying
+the wrong one does no harm.
 
 ---
 
-## 📦 Installation
+## ⚡ Install from a website (no software needed)
 
-### Step 1: Clone the Repository
+Use **Chrome or Edge on a computer**. Firefox support varies and Safari does not work.
+
+1. Download the `.bin` file for your board from the [latest release](https://github.com/reyco2000/Nixie-Clock-CYD/releases/latest).
+2. Connect the clock to the computer with a USB **data** cable, directly rather than through a hub.
+3. Open <https://espressif.github.io/esptool-js/>.
+4. Under **Program**, choose baud rate **460800** and click **Connect**. Pick the port named *USB Serial* or *CH340*.
+5. Set **Flash Address** to `0x0` and choose the `.bin` file.
+6. Click **Program** and wait until it reaches 100%.
+7. Press the reset button on the clock, or unplug it and plug it back in. Setup opens by itself.
+
+Installing this way **erases the saved WiFi and settings**, so the clock has to be set up again.
+
+| Problem | Try |
+|---|---|
+| No port in the list | Another cable (many only charge), or install the CH340 USB driver |
+| "Failed to connect" | Hold BOOT, click Connect, and release BOOT once connected |
+| Stops partway | Baud rate 115200, a shorter cable, a different USB port |
+| White background, blue digits | Install the other firmware file |
+| Flicker or brief dimming | Another power supply or cable |
+
+---
+
+## 📦 Build from source
+
+The project uses [PlatformIO](https://platformio.org/). Libraries, display settings and the ESP32 core (2.0.17) are
+set in `platformio.ini` and downloaded automatically. The Arduino IDE is no longer supported.
 
 ```bash
-git clone https://github.com/reyco2000/nixie-clock-esp32.git
-cd nixie-clock-esp32
+git clone https://github.com/reyco2000/Nixie-Clock-CYD.git
+cd Nixie-Clock-CYD
+pio run -e cyd2usb -t upload    # ST7789 display
+pio run -e cyd -t upload        # ILI9341 display
+pio test -e native              # logic tests, run on the PC
+tools/make_release.sh v1.0      # builds the release .bin files into dist/
 ```
 
-### Step 2: Configure TFT_eSPI Library
-
-1. Locate the TFT_eSPI library folder:
-   - **Windows:** `Documents/Arduino/libraries/TFT_eSPI`
-   - **macOS:** `~/Documents/Arduino/libraries/TFT_eSPI`
-   - **Linux:** `~/Arduino/libraries/TFT_eSPI`
-
-2. Edit `User_Setup.h` or `User_Setup_Select.h` according to your display configuration (You can use https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/main/DisplayConfig/User_Setup.h ) Already tested for CYD
-
-### Step 3: Configure WiFi
-
-First-time setup uses WiFiConfig portal:
-1. Upload the sketch to your ESP32
-2. Double-press the reset button within 10 seconds
-3. Connect to the WiFi AP created by the device (name: "ESP32-Clock-Setup")
-4. Configure your WiFi credentials in the web portal
-5. The device will automatically reconnect on subsequent boots
-
+Building from source keeps the saved settings when updating.
 
 ---
-
 
 ## 🚀 Usage
 
-Once configured and running:
+Tap the screen to step through the pages:
 
-1. **Initial Sync:** The clock will sync with NTP servers on boot if Wifi is already setup, for first boot device will enter into
-   configuration mode , please use a phone and connect AP "NixieClock-AP" and open a browser at http://192.168.4.1
-   access WiFi setup
-3. **Automatic Updates:** Time is updated every second using `millis()` for precision
-4. **Hourly Sync:** NTP resynchronization occurs every hour to maintain accuracy
-5. **Date** Press the screen to see current date , and press it back to see clock again
+| Page | Goes back to the clock after |
+|---|---|
+| Clock | - |
+| Date | 15 seconds |
+| Time to Christmas | 60 seconds |
+| Time to New Year | 60 seconds, or another tap |
 
+### Setup
+
+Open it by holding BOOT for 5 seconds while the clock is running, or by pressing reset twice within 10 seconds.
+It also opens by itself when there is no WiFi and no valid time. Do not hold BOOT while powering on or resetting:
+that puts the ESP32 in firmware-upload mode.
+
+| Button | What it does |
+|---|---|
+| WiFi | Choose a network, or type a hidden one, and enter its password |
+| Date & time | Set the clock by hand, without WiFi |
+| Timezone | GMT-12 to GMT+14 (fixed offset, no automatic daylight saving) |
+| Calibrate touch | Tap two crosses. Holding BOOT for 5 seconds inside setup also starts this |
+| X | Cancel and go back to the previous WiFi. Hidden until there is a WiFi or a time to go back to |
+
+**By phone:** while setup is open, join the WiFi network `NixieClock-AP` and open <http://192.168.4.1>. It offers WiFi and
+timezone. Whichever connects first, phone or touchscreen, finishes setup.
+
+**Good to know**
+
+- A new WiFi login replaces the saved one only after it has connected.
+- Internet time replaces manual time whenever WiFi is available, and is refreshed every hour.
+- The board has no battery-backed clock, so manual time is lost when power is cut.
+- If WiFi drops, the clock keeps running and reconnects in the background.
 
 ---
-
 
 ## 📝 License
 
@@ -131,6 +144,6 @@ For questions or suggestions, please open an issue on GitHub.
 ## 🙏 Acknowledgments
 
 - **Bodmer** for the excellent TFT_eSPI library
-- **Fabrice Weinberg** for the NTPClient library
+- **LVGL** and **WiFiManager** (tzapu)
 - The ESP32 community for continuous support and resources
 - Antropic **Claude Code** for debugging
