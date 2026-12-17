@@ -141,9 +141,10 @@ For questions or suggestions, please open an issue on GitHub.
 
 ---
 
-## 🙏 Acknowledgments
+## 🙏 Credits
 
+- **Reinaldo Torres** ([@reyco2000](https://github.com/reyco2000)) - creator and author of Nixie Clock CYD
 - **Bodmer** for the excellent TFT_eSPI library
 - **LVGL** and **WiFiManager** (tzapu)
 - The ESP32 community for continuous support and resources
-- Antropic **Claude Code** for debugging
+- Anthropic **Claude Code** for development help and debugging
